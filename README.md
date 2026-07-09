@@ -1,53 +1,59 @@
-# Darkin Deathbringer — Prominence II Theorycrafter
+# Teresópolis — Roteiro na serra
 
-Um **theorycrafter interativo** para a build *Darkin Blade — Unholy Death Knight (Solo)* do
-modpack **Prominence II** (Minecraft). Nasceu como um guia HTML estático e foi reconstruído como um
-app **React + Python**: as fórmulas do mod viraram **calculadoras ao vivo**, o visual é totalmente
-**personalizável**, e todos os dados ficam num backend pesquisado e auditável.
+Um **roteiro de viagem** para Teresópolis (Serra dos Órgãos, RJ), pensado para
+consultar **no celular durante a viagem**. Cada dia é dividido em três períodos
+— **diurno**, **tarde** e **noturno** — e os programas ganham cor, ícone e
+status para você bater o olho e entender o dia inteiro.
 
-> Mesmo objetivo do guia original — só que muito melhor: intuitivo, fluido, personalizável e com a
-> informação verificada até onde as fontes oficiais permitem.
+> Prioridade do projeto: visual intuitivo e agradável. Os jantares já
+> combinados aparecem em destaque; o resto é sugestão editável, e os vagos
+> ficam claramente marcados como "a definir".
 
-## O que tem de especial
+## O que tem
 
-- **Calculadoras interativas** — Omnivamp (breakpoints de cura), Sword Decimation (dano/raio por
-  altura de queda) e Stagger/Posture Break saíram do papel: mexa nos sliders e os números, gráficos
-  e visualizações reagem ao vivo.
-- **Totalmente personalizável** — presets de espectro (Unholy/Blood/Frost/Molten), seletor de cor
-  livre, intensidade do brilho, cantos retos↔arredondados, três pares tipográficos, densidade,
-  animações e brasas on/off. Tudo salvo no navegador via CSS variables.
-- **Dados pesquisados de verdade** — cada número é cruzado com a wiki oficial da Soulslike Weaponry,
-  o changelog do Death Knights e o do Prominence II. Inclui as diferenças que o **modpack** introduz
-  (vida do boss 600→400, dano −60%, Decaying Devotion +5→+10) e uma lista honesta do que ainda
-  precisa ser confirmado in-game.
-- **Backend como fonte da verdade** — o Python serve o conteúdo, tabelas pré-computadas (sliders sem
-  latência) e endpoints de cálculo autoritativos. O motor de fórmulas é coberto por testes.
+- **Três períodos por dia** com cor própria — verde (diurno), âmbar (tarde),
+  índigo (noturno) — para você ler o ritmo do dia num relance.
+- **Seletor de dias** em trilho horizontal, com o dia de hoje já selecionado.
+- **Status de cada programa** — Confirmado (combinado), Sugestão (editável),
+  A definir (vago reservado) e Livre (folga) — com legenda no rodapé.
+- **Noturnos combinados fixados** e em destaque: Viva Itália (sex), Imbuhy
+  (dom) e Recanto Fondue (seg). Sábado à noite fica reservado "a definir".
+- **Claro & escuro**, respeitando o tema do aparelho, com botão para alternar.
+- **Roda offline**: o build single-file (`standalone/index.html`) abre no
+  celular sem servidor nenhum.
 
 ## Stack
 
-| Camada   | Tecnologia                                             |
-| -------- | ------------------------------------------------------ |
-| Frontend | React 18 · Vite · TypeScript · Framer Motion           |
-| Backend  | Python 3.11 · FastAPI · Uvicorn                        |
-| Testes   | Pytest (motor de cálculo)                              |
+| Camada   | Tecnologia                               |
+| -------- | ---------------------------------------- |
+| Frontend | React 18 · Vite · TypeScript             |
+| Backend  | Python 3.11 · FastAPI · Uvicorn          |
+| Testes   | Pytest (dados do roteiro)                |
+| Offline  | HTML/CSS/JS single-file (sem build)      |
 
 ## Estrutura
 
 ```
 backend/
   app/
-    calc.py     # motor de fórmulas puro (Omnivamp, Decimation, Stagger, boss heal…)
-    data.py     # base de dados pesquisada da build + fontes
+    data.py     # fonte única do roteiro (viagem, dias, períodos, programas)
+    main.py     # API FastAPI (/api/itinerary) + serve o frontend
     models.py   # schemas Pydantic
-    main.py     # API FastAPI + serve o frontend buildado
-  tests/        # testes do motor de cálculo
+  tests/        # testes garantindo que o roteiro bate com o combinado
 frontend/
   src/
-    calc.ts               # espelho instantâneo das fórmulas (feedback dos sliders)
-    theme/ThemeContext.tsx # motor de temas (CSS variables + localStorage)
-    components/            # seções, calculadoras, gráficos, drawer, figura SVG
-    App.tsx               # shell: progresso de scroll, nav, drawer
+    api.ts      # busca /api/itinerary (com fallback embutido = roda sem backend)
+    App.tsx     # a experiência: hero, trilho de dias, cards por período
+    Ridge.tsx   # silhueta da serra (canvas) no topo
+    icons.tsx   # ícones SVG inline
+    types.ts    # tipos do roteiro
+    styles/global.css
+standalone/
+  index.html    # build offline single-file — o mesmo roteiro, para o celular
 ```
+
+`data.py` (Python), `api.ts` (React) e `standalone/index.html` compartilham o
+mesmo roteiro. Ao editar um programa, ajuste os três para manter tudo em sincronia.
 
 ## Como rodar
 
@@ -55,12 +61,12 @@ frontend/
 
 ```bash
 cd backend
-uv venv .venv && source .venv/bin/activate      # ou: python -m venv .venv && source .venv/bin/activate
-uv pip install -r requirements.txt              # ou: pip install -r requirements.txt
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-### Frontend (porta 5173, com proxy /api → 8000)
+### Frontend (porta 5173, proxy /api → 8000)
 
 ```bash
 cd frontend
@@ -72,8 +78,13 @@ pnpm dev          # abre http://localhost:5173
 
 ```bash
 cd frontend && pnpm build          # gera frontend/dist
-cd ../backend && uvicorn app.main:app   # http://localhost:8000 serve API + SPA
+cd ../backend && uvicorn app.main:app   # http://localhost:8000 serve API + app
 ```
+
+### Só o roteiro no celular (offline)
+
+Abra `standalone/index.html` direto no navegador do celular — não precisa de
+servidor, funciona sem internet.
 
 ## Testes
 
@@ -83,20 +94,22 @@ cd backend && source .venv/bin/activate && pytest
 
 ## API
 
-| Método | Rota                     | Descrição                                       |
-| ------ | ------------------------ | ----------------------------------------------- |
-| GET    | `/api/health`            | healthcheck                                     |
-| GET    | `/api/builds`            | lista de builds                                 |
-| GET    | `/api/builds/{id}`       | build completa + tabelas pré-computadas + fontes|
-| GET    | `/api/themes`            | presets de tema                                 |
-| POST   | `/api/calc/omnivamp`     | cura por golpe para um nível de dano            |
-| POST   | `/api/calc/decimation`   | raio/knockup/dano para uma altura de queda      |
-| POST   | `/api/calc/stagger`      | posture loss e golpes até quebrar               |
-| POST   | `/api/calc/boss-heal`    | autocura do Decaying King por golpe             |
+| Método | Rota               | Descrição                                   |
+| ------ | ------------------ | ------------------------------------------- |
+| GET    | `/api/health`      | healthcheck                                 |
+| GET    | `/api/itinerary`   | roteiro completo (viagem, períodos, dias)   |
+| GET    | `/api/days/{key}`  | um dia específico (`qui`, `sex`, `sab`, …)  |
 
-## Fontes & precisão
+## O roteiro (9 – 14 de julho de 2026)
 
-Os valores são verificados contra a [wiki da Marium's Soulslike Weaponry](https://github.com/mariumbacchus/Soulslike-Weaponry/wiki),
-o changelog do mod **Death Knights (RPG Series)** e o changelog do **Prominence II**. Como o modpack
-deixa dano, vida de boss e cooldowns configuráveis, sempre confirme no tooltip in-game ou no EMI — a
-seção "Confirmar in-game" do app lista tudo que nenhuma fonte oficial cravou.
+| Dia          | Diurno                         | Tarde                           | Noturno              |
+| ------------ | ------------------------------ | ------------------------------- | -------------------- |
+| Quinta 09/07 | Chegada / descanso             | Colina dos Mirantes             | Livre                |
+| Sexta 10/07  | PARNASO (parque, trilhas)      | Mirante do Soberbo (pôr do sol) | **Viva Itália**      |
+| Sábado 11/07 | Vale dos Frades (cachoeiras)   | Feirinha do Alto                | _a definir_          |
+| Domingo 12/07| Granja Comary & vale           | Café colonial                   | **Imbuhy**           |
+| Segunda 13/07| Mirante da Mulher de Pedra     | Cervejaria & compras            | **Recanto Fondue**   |
+| Terça 14/07  | Café da manhã / check-out      | Retorno                         | Livre                |
+
+Diurnos e tardes são **sugestões editáveis** — troque à vontade. Os noturnos em
+negrito já estão combinados; ainda dá para preencher o sábado à noite.
