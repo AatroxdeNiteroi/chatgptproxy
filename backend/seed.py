@@ -1,0 +1,211 @@
+"""Dados iniciais do planner — hotel, lugares no mapa e programas reutilizáveis.
+
+Coordenadas aproximadas (fonte: OpenStreetMap). Confirme endereços antes de sair.
+"""
+
+TRIP_DAYS = list(range(24, 32))  # 24 → 31
+
+DEFAULT_SETTINGS = {
+    "hotelName": "Bjerghus Bariloche",
+    "address": "Cerro Otto / Cypress Forest — Av. de los Pioneros km 4, San Carlos de Bariloche",
+    "lat": -41.1382,
+    "lng": -71.3465,
+}
+
+# category: "cafe" (café da manhã / cafeterias) | "atracao" (programas tradicionais)
+PLACES = [
+    # ---------- Cafés / café da manhã ----------
+    {
+        "id": "cafe-rapanui",
+        "name": "Rapa Nui",
+        "category": "cafe",
+        "lat": -41.13375,
+        "lng": -71.30905,
+        "area": "Centro — Calle Mitre",
+        "desc": "Chocolateria e cafeteria icônica de Bariloche. Ótima para café da manhã com medialunas, chocolate quente e sorvetes famosos.",
+    },
+    {
+        "id": "cafe-mamuschka",
+        "name": "Mamuschka",
+        "category": "cafe",
+        "lat": -41.13345,
+        "lng": -71.30990,
+        "area": "Centro — Calle Mitre",
+        "desc": "A chocolateria mais famosa da cidade. Café da manhã e merienda com tortas, alfajores e o clássico chocolate Mamuschka.",
+    },
+    {
+        "id": "cafe-abuelagoye",
+        "name": "Abuela Goye",
+        "category": "cafe",
+        "lat": -41.13360,
+        "lng": -71.30940,
+        "area": "Centro — Calle Mitre",
+        "desc": "Casa tradicional de chocolates e café fundada por pioneiros suíços. Boa opção de café + waffles no centro.",
+    },
+    {
+        "id": "cafe-elalmacen",
+        "name": "Cafés da Av. Bustillo (km 0–5)",
+        "category": "cafe",
+        "lat": -41.13130,
+        "lng": -71.33350,
+        "area": "Av. Bustillo, a caminho do centro",
+        "desc": "Trecho com padarias e cafés de bairro entre o hotel e o centro — prático para um café da manhã rápido sem ir até a Mitre.",
+    },
+    {
+        "id": "cafe-bellevue",
+        "name": "Bellevue Tea House",
+        "category": "cafe",
+        "lat": -41.07960,
+        "lng": -71.52350,
+        "area": "Av. Bustillo km 24,6 (Circuito Chico)",
+        "desc": "Casa de chá clássica com vista para o lago. Famosa pelo café da tarde com scones, tortas e geleias caseiras.",
+    },
+    {
+        "id": "cafe-campanario",
+        "name": "Confitería do Cerro Campanario",
+        "category": "cafe",
+        "lat": -41.12400,
+        "lng": -71.45570,
+        "area": "Topo do Cerro Campanario",
+        "desc": "Café no mirante com uma das vistas mais bonitas da Patagônia — perfeito para juntar passeio + café da tarde.",
+    },
+    # ---------- Programas tradicionais ----------
+    {
+        "id": "atr-centrocivico",
+        "name": "Centro Cívico",
+        "category": "atracao",
+        "lat": -41.13285,
+        "lng": -71.31020,
+        "area": "Centro histórico",
+        "desc": "Cartão-postal de Bariloche: praça de pedra e madeira estilo alpino, museu da Patagônia e vista para o Nahuel Huapi.",
+    },
+    {
+        "id": "atr-mitre",
+        "name": "Calle Mitre & chocolaterias",
+        "category": "atracao",
+        "lat": -41.13370,
+        "lng": -71.30850,
+        "area": "Centro",
+        "desc": "Rua principal de compras: chocolates, cervejarias, lãs e souvenirs. Programa clássico de fim de tarde.",
+    },
+    {
+        "id": "atr-catedralcidade",
+        "name": "Catedral de Bariloche",
+        "category": "atracao",
+        "lat": -41.13500,
+        "lng": -71.30600,
+        "area": "Centro, beira do lago",
+        "desc": "Catedral neogótica de pedra Nuestra Señora del Nahuel Huapi, a poucos passos do Centro Cívico.",
+    },
+    {
+        "id": "atr-cerrootto",
+        "name": "Teleférico Cerro Otto",
+        "category": "atracao",
+        "lat": -41.14180,
+        "lng": -71.34800,
+        "area": "Av. de los Pioneros km 5 — pertíssimo do hotel",
+        "desc": "Teleférico até a confeitaria giratória no topo (1.405 m), com vista 360°. É a atração vizinha do hotel!",
+    },
+    {
+        "id": "atr-campanario",
+        "name": "Cerro Campanario",
+        "category": "atracao",
+        "lat": -41.12400,
+        "lng": -71.45570,
+        "area": "Av. Bustillo km 17,5",
+        "desc": "Eleita uma das melhores vistas do mundo pela National Geographic. Sobe-se de cadeirinha ou trilha de ~30 min.",
+    },
+    {
+        "id": "atr-circuitochico",
+        "name": "Circuito Chico (Punto Panorámico)",
+        "category": "atracao",
+        "lat": -41.08000,
+        "lng": -71.52300,
+        "area": "Circuito Chico, ~60 km de paisagens",
+        "desc": "O passeio mais tradicional: lagos, bosques, mirantes, Bahía López e paradas para foto. De carro, bike ou excursão.",
+    },
+    {
+        "id": "atr-llaollao",
+        "name": "Hotel Llao Llao & Puerto Pañuelo",
+        "category": "atracao",
+        "lat": -41.05530,
+        "lng": -71.53120,
+        "area": "Av. Bustillo km 25",
+        "desc": "Hotel histórico símbolo da Patagônia, capela San Eduardo e o porto de onde saem os barcos para Isla Victoria.",
+    },
+    {
+        "id": "atr-islavictoria",
+        "name": "Isla Victoria & Bosque de Arrayanes",
+        "category": "atracao",
+        "lat": -41.05450,
+        "lng": -71.53300,
+        "area": "Embarque no Puerto Pañuelo",
+        "desc": "Passeio de barco pelo Nahuel Huapi até a ilha e o bosque de arrayanes centenários. Meio dia a dia inteiro.",
+    },
+    {
+        "id": "atr-coloniasuiza",
+        "name": "Colonia Suiza",
+        "category": "atracao",
+        "lat": -41.09660,
+        "lng": -71.50300,
+        "area": "Circuito Chico",
+        "desc": "Vilarejo dos pioneiros suíços. Feira artesanal (qua/dom) e o tradicional curanto — almoço cozido sob a terra.",
+    },
+    {
+        "id": "atr-catedral",
+        "name": "Cerro Catedral",
+        "category": "atracao",
+        "lat": -41.17000,
+        "lng": -71.44000,
+        "area": "Villa Catedral, ~19 km do centro",
+        "desc": "Maior centro de esqui da América do Sul. No inverno: neve e teleféricos; no verão: trekkings e vista do alto.",
+    },
+    {
+        "id": "atr-gutierrez",
+        "name": "Lago Gutiérrez / Villa Los Coihues",
+        "category": "atracao",
+        "lat": -41.16200,
+        "lng": -71.40900,
+        "area": "~12 km do centro",
+        "desc": "Lago tranquilo com praia, trilha da Cascada de los Duendes e pôr do sol lindo. Ótimo para meio dia relax.",
+    },
+    {
+        "id": "atr-cervejaria",
+        "name": "Cervecería Patagonia",
+        "category": "atracao",
+        "lat": -41.07900,
+        "lng": -71.54200,
+        "area": "Av. Bustillo km 24,7",
+        "desc": "Cervejaria com jardim e vista para o lago Moreno — happy hour clássico depois do Circuito Chico.",
+    },
+]
+
+# Programas reutilizáveis pré-criados (arraste para os dias quantas vezes quiser)
+PROGRAMS = [
+    {"id": "prog-cafemanha", "title": "Café da manhã", "emoji": "☕", "category": "Comida", "notes": "Rapa Nui, Mamuschka ou café perto do hotel", "builtin": True},
+    {"id": "prog-cafetarde", "title": "Café da tarde", "emoji": "🍰", "category": "Comida", "notes": "Merienda: chocolate quente + torta", "builtin": True},
+    {"id": "prog-almoco", "title": "Almoço", "emoji": "🍽️", "category": "Comida", "notes": "", "builtin": True},
+    {"id": "prog-jantar", "title": "Jantar", "emoji": "🌙", "category": "Comida", "notes": "", "builtin": True},
+    {"id": "prog-fondue", "title": "Jantar fondue", "emoji": "🫕", "category": "Comida", "notes": "Clássico de Bariloche em noite fria", "builtin": True},
+    {"id": "prog-circuitochico", "title": "Circuito Chico", "emoji": "🚗", "category": "Passeio", "notes": "Mirantes, Bahía López, Llao Llao (~meio dia)", "builtin": True},
+    {"id": "prog-campanario", "title": "Cerro Campanario", "emoji": "🚠", "category": "Passeio", "notes": "Cadeirinha + café no mirante", "builtin": True},
+    {"id": "prog-cerrootto", "title": "Teleférico Cerro Otto", "emoji": "🚡", "category": "Passeio", "notes": "Do lado do hotel — confeitaria giratória", "builtin": True},
+    {"id": "prog-catedral", "title": "Cerro Catedral", "emoji": "⛷️", "category": "Passeio", "notes": "Neve/teleféricos — dia inteiro", "builtin": True},
+    {"id": "prog-coloniasuiza", "title": "Colonia Suiza + curanto", "emoji": "🍲", "category": "Passeio", "notes": "Feira qua/dom — almoçar o curanto", "builtin": True},
+    {"id": "prog-islavictoria", "title": "Isla Victoria & Arrayanes", "emoji": "⛴️", "category": "Passeio", "notes": "Barco do Puerto Pañuelo — reservar antes", "builtin": True},
+    {"id": "prog-chocolates", "title": "Chocolates na Calle Mitre", "emoji": "🍫", "category": "Cidade", "notes": "Mamuschka, Rapa Nui, Havanna…", "builtin": True},
+    {"id": "prog-centrocivico", "title": "Centro Cívico & centrinho", "emoji": "🏛️", "category": "Cidade", "notes": "Fotos, museu, lãs e souvenirs", "builtin": True},
+    {"id": "prog-cervejaria", "title": "Cervejaria artesanal", "emoji": "🍺", "category": "Cidade", "notes": "Patagonia (km 24,7), Manush, Blest…", "builtin": True},
+    {"id": "prog-compras", "title": "Compras no centro", "emoji": "🛍️", "category": "Cidade", "notes": "", "builtin": True},
+    {"id": "prog-descanso", "title": "Descanso no hotel", "emoji": "🛋️", "category": "Livre", "notes": "Lareira, quincho e vista do Nahuel Huapi", "builtin": True},
+    {"id": "prog-pordosol", "title": "Pôr do sol no mirante", "emoji": "🌅", "category": "Livre", "notes": "Campanario ou Punto Panorámico", "builtin": True},
+]
+
+def initial_state():
+    return {
+        "settings": dict(DEFAULT_SETTINGS),
+        "places": [dict(p) for p in PLACES],
+        "programs": [dict(p) for p in PROGRAMS],
+        "schedule": [],
+        "tripDays": TRIP_DAYS,
+    }
