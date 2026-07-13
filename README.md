@@ -1,102 +1,58 @@
-# Darkin Deathbringer — Prominence II Theorycrafter
+# 🏔️ Bariloche Trip Planner
 
-Um **theorycrafter interativo** para a build *Darkin Blade — Unholy Death Knight (Solo)* do
-modpack **Prominence II** (Minecraft). Nasceu como um guia HTML estático e foi reconstruído como um
-app **React + Python**: as fórmulas do mod viraram **calculadoras ao vivo**, o visual é totalmente
-**personalizável**, e todos os dados ficam num backend pesquisado e auditável.
+App de planejamento da viagem a **San Carlos de Bariloche (24 → 31)**, feito em **Python (FastAPI)** + **React (Vite)**.
 
-> Mesmo objetivo do guia original — só que muito melhor: intuitivo, fluido, personalizável e com a
-> informação verificada até onde as fontes oficiais permitem.
+## Funcionalidades
 
-## O que tem de especial
+### 🗺️ Aba Mapa
+- Parte da premissa de que a base é o hotel **Bjerghus Bariloche** (Cerro Otto, ~Av. de los Pioneros km 4) — **personalizável por endereço** (busca com geocodificação OpenStreetMap/Nominatim).
+- Pontos de **café da manhã / cafeterias** próximos, com distância em linha reta até o hotel.
+- Os **programas mais tradicionais de Bariloche** marcados no mapa (Circuito Chico, Cerro Campanario, Catedral, Colonia Suiza, Llao Llao, Isla Victoria, etc.).
+- Filtros por categoria e lista lateral ordenada por proximidade.
 
-- **Calculadoras interativas** — Omnivamp (breakpoints de cura), Sword Decimation (dano/raio por
-  altura de queda) e Stagger/Posture Break saíram do papel: mexa nos sliders e os números, gráficos
-  e visualizações reagem ao vivo.
-- **Totalmente personalizável** — presets de espectro (Unholy/Blood/Frost/Molten), seletor de cor
-  livre, intensidade do brilho, cantos retos↔arredondados, três pares tipográficos, densidade,
-  animações e brasas on/off. Tudo salvo no navegador via CSS variables.
-- **Dados pesquisados de verdade** — cada número é cruzado com a wiki oficial da Soulslike Weaponry,
-  o changelog do Death Knights e o do Prominence II. Inclui as diferenças que o **modpack** introduz
-  (vida do boss 600→400, dano −60%, Decaying Devotion +5→+10) e uma lista honesta do que ainda
-  precisa ser confirmado in-game.
-- **Backend como fonte da verdade** — o Python serve o conteúdo, tabelas pré-computadas (sliders sem
-  latência) e endpoints de cálculo autoritativos. O motor de fórmulas é coberto por testes.
+> Coordenadas dos pontos são aproximadas — confirme o endereço exato antes de sair.
 
-## Stack
-
-| Camada   | Tecnologia                                             |
-| -------- | ------------------------------------------------------ |
-| Frontend | React 18 · Vite · TypeScript · Framer Motion           |
-| Backend  | Python 3.11 · FastAPI · Uvicorn                        |
-| Testes   | Pytest (motor de cálculo)                              |
-
-## Estrutura
-
-```
-backend/
-  app/
-    calc.py     # motor de fórmulas puro (Omnivamp, Decimation, Stagger, boss heal…)
-    data.py     # base de dados pesquisada da build + fontes
-    models.py   # schemas Pydantic
-    main.py     # API FastAPI + serve o frontend buildado
-  tests/        # testes do motor de cálculo
-frontend/
-  src/
-    calc.ts               # espelho instantâneo das fórmulas (feedback dos sliders)
-    theme/ThemeContext.tsx # motor de temas (CSS variables + localStorage)
-    components/            # seções, calculadoras, gráficos, drawer, figura SVG
-    App.tsx               # shell: progresso de scroll, nav, drawer
-```
+### 🗓️ Aba Roteiro
+- Quadro com os dias **24 a 31**, inteiramente personalizável.
+- **Biblioteca de programas reutilizáveis** (café da manhã, café da tarde, passeios…): arraste e solte em qualquer dia, quantas vezes quiser.
+- Vários programas **pré-criados** + criação de novos (nome, emoji, categoria, notas).
+- Marcar como **feito ✓**, mover entre dias, reordenar dentro do dia, remover.
+- Tudo é salvo automaticamente no backend (arquivo `backend/data.json`).
 
 ## Como rodar
 
-### Backend (porta 8000)
-
+### 1. Instalar dependências
 ```bash
-cd backend
-uv venv .venv && source .venv/bin/activate      # ou: python -m venv .venv && source .venv/bin/activate
-uv pip install -r requirements.txt              # ou: pip install -r requirements.txt
-uvicorn app.main:app --reload
+make install
 ```
 
-### Frontend (porta 5173, com proxy /api → 8000)
-
+### 2. Desenvolvimento (backend :8000 + frontend :5173 com hot reload)
 ```bash
-cd frontend
-pnpm install      # ou npm install
-pnpm dev          # abre http://localhost:5173
+make dev
+```
+Abra http://localhost:5173
+
+### 3. Produção (build do React servido pelo FastAPI)
+```bash
+make build
+make run
+```
+Abra http://localhost:8000
+
+## Estrutura
+```
+backend/   FastAPI — API REST + persistência em JSON + proxy de geocodificação
+frontend/  React + Vite + Leaflet — UI com abas Mapa e Roteiro
 ```
 
-### Build de produção (backend serve tudo numa porta só)
-
-```bash
-cd frontend && pnpm build          # gera frontend/dist
-cd ../backend && uvicorn app.main:app   # http://localhost:8000 serve API + SPA
-```
-
-## Testes
-
-```bash
-cd backend && source .venv/bin/activate && pytest
-```
-
-## API
-
-| Método | Rota                     | Descrição                                       |
-| ------ | ------------------------ | ----------------------------------------------- |
-| GET    | `/api/health`            | healthcheck                                     |
-| GET    | `/api/builds`            | lista de builds                                 |
-| GET    | `/api/builds/{id}`       | build completa + tabelas pré-computadas + fontes|
-| GET    | `/api/themes`            | presets de tema                                 |
-| POST   | `/api/calc/omnivamp`     | cura por golpe para um nível de dano            |
-| POST   | `/api/calc/decimation`   | raio/knockup/dano para uma altura de queda      |
-| POST   | `/api/calc/stagger`      | posture loss e golpes até quebrar               |
-| POST   | `/api/calc/boss-heal`    | autocura do Decaying King por golpe             |
-
-## Fontes & precisão
-
-Os valores são verificados contra a [wiki da Marium's Soulslike Weaponry](https://github.com/mariumbacchus/Soulslike-Weaponry/wiki),
-o changelog do mod **Death Knights (RPG Series)** e o changelog do **Prominence II**. Como o modpack
-deixa dano, vida de boss e cooldowns configuráveis, sempre confirme no tooltip in-game ou no EMI — a
-seção "Confirmar in-game" do app lista tudo que nenhuma fonte oficial cravou.
+## API (resumo)
+| Método | Rota | Descrição |
+|---|---|---|
+| GET | `/api/state` | Estado completo (settings, lugares, programas, roteiro) |
+| PUT | `/api/settings` | Atualiza hotel/base (nome, endereço, lat/lng) |
+| GET | `/api/geocode?q=` | Busca endereço (Nominatim) |
+| POST | `/api/programs` | Cria programa reutilizável |
+| DELETE | `/api/programs/{id}` | Remove programa da biblioteca |
+| POST | `/api/schedule` | Coloca um programa em um dia |
+| PATCH | `/api/schedule/{id}` | Marca feito, move de dia, reordena, edita |
+| DELETE | `/api/schedule/{id}` | Remove do dia |

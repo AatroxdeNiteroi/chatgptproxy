@@ -1,21 +1,20 @@
-.PHONY: install backend frontend build test dev
+.PHONY: install dev run build backend frontend
 
 install:
-	cd backend && uv venv .venv && . .venv/bin/activate && uv pip install -r requirements.txt
-	cd frontend && pnpm install
+	pip install -r backend/requirements.txt
+	cd frontend && npm install
 
 backend:
-	cd backend && . .venv/bin/activate && uvicorn app.main:app --reload
+	cd backend && python -m uvicorn main:app --reload --port 8000
 
 frontend:
-	cd frontend && pnpm dev
+	cd frontend && npm run dev
+
+dev:
+	(cd backend && python -m uvicorn main:app --reload --port 8000 &) && cd frontend && npm run dev
 
 build:
-	cd frontend && pnpm build
+	cd frontend && npm run build
 
-test:
-	cd backend && . .venv/bin/activate && pytest -q
-
-# Build the SPA then serve everything from FastAPI on :8000
-dev: build
-	cd backend && . .venv/bin/activate && uvicorn app.main:app
+run:
+	cd backend && python -m uvicorn main:app --port 8000

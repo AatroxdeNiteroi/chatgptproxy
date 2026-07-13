@@ -1,21 +1,17 @@
 # Python
 __pycache__/
-*.py[cod]
+*.pyc
 .venv/
 venv/
-.pytest_cache/
-*.egg-info/
 
-# Node
-node_modules/
+# Dados locais do app (estado do roteiro)
+backend/data.json
+
+# Node / frontend
+frontend/node_modules/
 frontend/dist/
-*.tsbuildinfo
+npm-debug.log*
 
-# Env / OS
-.env
+# OS / editor
 .DS_Store
-*.log
-
-# tsc composite emit
-frontend/vite.config.js
-frontend/vite.config.d.ts
+*.swp
